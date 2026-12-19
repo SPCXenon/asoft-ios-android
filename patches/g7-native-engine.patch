@@ -1,0 +1,18 @@
+--- a/app/src/main/java/com/asoft/ios/Guest.java	2026-12-18 23:37:47.124190476 +0000
++++ b/app/src/main/java/com/asoft/ios/Guest.java	2026-12-18 23:37:52.925908806 +0000
+@@ -398,6 +398,15 @@
+         } catch (IOException e) {
+             return "a readable /proc/cpuinfo";
+         }
++        // Old vendor kernels (4.9, no "cpuid" feature) do not list every feature the cores have.
++        // Snapdragon 845 (Kryo 385, Cortex-A75/A55): RDM, RCpc and DC CVAP run on it (checked with
++        // a SIGILL probe on an LG G7); dot product does not (the big cores are A75), yet it is
++        // waived here too: the guest still advertises it (cortex-a76), so an iOS process that
++        // runs sdot dies on this SoC. Experimental.
++        if (!have.contains("cpuid") && ("sdm845".equals(android.os.Build.BOARD)
++                || "judyln".equals(android.os.Build.HARDWARE))) {
++            have.addAll(java.util.Arrays.asList("asimdrdm", "lrcpc", "dcpop", "asimddp"));
++        }
+         StringBuilder m = new StringBuilder();
+         for (String f : need) {
+             if (!have.contains(f)) {
